@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダンス同好会 運営アプリ</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;color:#1D2440}p{text-align:center;padding:40px 16px;color:#5E6577}</style>
+</head>
+<body>
+<p id="msg">読み込み中…</p>
+<script>
+/* ダンス同好会 運営アプリの入り口。画面の中身は Google（運営アカウントのドライブ）から読み込みます。
+   このファイルはほぼ変えません。アプリの更新はドライブ側で行います。 */
+var API = 'https://script.google.com/macros/s/AKfycbwjdooJr2Qj3xQ3ZQrEQ21s3nSJgHQoAsQoLaAEAt3IcoMG9XhVzch6j-iuPW-o7-Ss-A/exec';
+fetch(API, { method: 'POST', body: JSON.stringify({ fn: 'screen' }) })
+  .then(function (r) { return r.json(); })
+  .then(function (res) {
+    if (!res.ok) throw new Error(res.error);
+    document.open(); document.write(res.data); document.close();
+  })
+  .catch(function (e) {
+    document.getElementById('msg').textContent = '読み込めませんでした。電波を確認して、ページを開き直してください。（' + (e && e.message || e) + '）';
+  });
+</script>
+</body>
+</html>
