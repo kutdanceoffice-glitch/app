@@ -13,6 +13,16 @@
    前に開いたときの画面を端末に覚えておき、次からはすぐ表示します。画面が新しくなったら自動で取り直します。 */
 var API = 'https://script.google.com/macros/s/AKfycbwjdooJr2Qj3xQ3ZQrEQ21s3nSJgHQoAsQoLaAEAt3IcoMG9XhVzch6j-iuPW-o7-Ss-A/exec';
 function show(html) { document.open(); document.write(html); document.close(); }
+// 感想だけのリンク（?kansou= / ?kekka=）は、画面を取るのと同時に感想のページの中身も取りに行く（開くのを速くするため）
+var fbm = /[?&](?:kansou|kekka)=([^&#]+)/.exec(location.search);
+if (fbm) {
+  try {
+    window.__FBP = fetch(API, { method: 'POST', body: JSON.stringify({ fn: 'getFbPage', args: [decodeURIComponent(fbm[1])] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res.ok) throw new Error(res.error); return res.data; });
+    window.__FBP.catch(function () {});
+  } catch (e) {}
+}
 var saved = null;
 try {
   if (/[?&]reset/.test(location.search)) { localStorage.removeItem('appScreen'); localStorage.removeItem('appScreenVer'); localStorage.removeItem('appData'); }
