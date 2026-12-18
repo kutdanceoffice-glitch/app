@@ -3,12 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ダンス同好会 運営アプリ</title>
+<title>D-kuts Hub</title>
+<meta name="description" content="高知工科大学ダンス同好会">
+<meta property="og:title" content="D-kuts Hub">
+<meta property="og:description" content="高知工科大学ダンス同好会">
+<meta property="og:type" content="website">
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;color:#5E6577}p{text-align:center;padding:40px 16px}@media (prefers-color-scheme:dark){body{background:#0F1220;color:#9AA1B5}}</style>
 </head>
 <body>
-<p id="msg">読み込み中…</p>
+<p id="msg"></p>
 <script>
+// 「読み込み中…」は画面で出す（LINE などのリンクの見本に出さないため、ページの文字には書かない）
+document.getElementById('msg').textContent = '読み込み中…';
 /* ダンス同好会 運営アプリの入り口（このファイルはほぼ変えません。アプリの更新はドライブ側で行います）
    前に開いたときの画面を端末に覚えておき、次からはすぐ表示します。画面が新しくなったら自動で取り直します。 */
 var API = 'https://script.google.com/macros/s/AKfycbwjdooJr2Qj3xQ3ZQrEQ21s3nSJgHQoAsQoLaAEAt3IcoMG9XhVzch6j-iuPW-o7-Ss-A/exec';
@@ -31,16 +37,21 @@ try {
 if (saved) {
   show(saved);
 } else {
-  fetch(API, { method: 'POST', body: JSON.stringify({ fn: 'screen2' }) })
-    .then(function (r) { return r.json(); })
-    .then(function (res) {
-      if (!res.ok) throw new Error(res.error);
-      try { localStorage.setItem('appScreen', res.data.html); localStorage.setItem('appScreenVer', res.data.ver); } catch (e) {}
-      show(res.data.html);
-    })
-    .catch(function (e) {
-      document.getElementById('msg').textContent = '読み込めませんでした。電波を確認して、ページを開き直してください。（' + (e && e.message || e) + '）';
-    });
+  // 混んでいて失敗したときは、少し待って自動で取り直す（最大4回。人ごとに間をずらす）
+  var tries = 0;
+  (function load() {
+    fetch(API, { method: 'POST', body: JSON.stringify({ fn: 'screen2' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error);
+        try { localStorage.setItem('appScreen', res.data.html); localStorage.setItem('appScreenVer', res.data.ver); } catch (e) {}
+        show(res.data.html);
+      })
+      .catch(function (e) {
+        if (tries < 4) { tries++; setTimeout(load, 1500 * tries + Math.random() * 2000); return; }
+        document.getElementById('msg').textContent = '読み込めませんでした。電波を確認して、ページを開き直してください。（' + (e && e.message || e) + '）';
+      });
+  })();
 }
 </script>
 </body>
