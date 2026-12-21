@@ -8,7 +8,8 @@
 <meta property="og:title" content="D-kuts Hub">
 <meta property="og:description" content="高知工科大学ダンス同好会">
 <meta property="og:type" content="website">
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;color:#5E6577}p{text-align:center;padding:40px 16px}@media (prefers-color-scheme:dark){body{background:#0F1220;color:#9AA1B5}}</style>
+<script>/* 画面の色：Hub のマイメニューの設定（localStorage の dkTheme）。ないときは端末の設定 */ try { var dkt = localStorage.getItem('dkTheme'); if (dkt === 'dark' || dkt === 'light') document.documentElement.setAttribute('data-theme', dkt); } catch (e) {}</script>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#F1F1EF;color:#787878}p{text-align:center;padding:40px 16px}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:#030303;color:#999999}}:root[data-theme=dark] body{background:#030303;color:#999999}</style>
 </head>
 <body>
 <p id="msg"></p>
